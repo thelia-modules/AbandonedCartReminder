@@ -7,18 +7,23 @@ namespace AbandonedCartReminder\Command;
 use AbandonedCartReminder\Domain\Service\ReminderPrerequisites;
 use AbandonedCartReminder\Domain\Service\ReminderRun;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\Scheduler\Attribute\AsPeriodicTask;
 use Thelia\Command\ContainerAwareCommand;
 
 #[AsCommand(
     name: 'remind:abandoned-carts',
     description: 'Mails a reminder to the customers who left a cart behind.',
 )]
+#[AsPeriodicTask(frequency: '1 hour', schedule: 'thelia')]
 final class RemindAbandonedCartsCommand extends ContainerAwareCommand
 {
+    use LockableTrait;
+
     public function __construct(
         private readonly ReminderRun $reminderRun,
         private readonly ReminderPrerequisites $prerequisites,
@@ -35,10 +40,29 @@ final class RemindAbandonedCartsCommand extends ContainerAwareCommand
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        $dryRun = (bool) $input->getOption('dry-run');
+
+        // A dry run writes nothing, so it never takes the lock nor yields to a live run.
+        if (!$dryRun && !$this->lock()) {
+            $output->writeln('Another run of remind:abandoned-carts is already in progress, skipping this one.');
+
+            return self::SUCCESS;
+        }
+
+        try {
+            return $this->remind($input, $output, $dryRun);
+        } finally {
+            if (!$dryRun) {
+                $this->release();
+            }
+        }
+    }
+
+    private function remind(InputInterface $input, OutputInterface $output, bool $dryRun): int
+    {
         $this->initRequest();
 
         $style = new SymfonyStyle($input, $output);
-        $dryRun = (bool) $input->getOption('dry-run');
         $limit = $input->getOption('limit');
 
         foreach ($this->prerequisites->warnings() as $warning) {
