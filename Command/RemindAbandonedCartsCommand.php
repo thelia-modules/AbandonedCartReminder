@@ -19,7 +19,7 @@ use Thelia\Command\ContainerAwareCommand;
     name: 'remind:abandoned-carts',
     description: 'Mails a reminder to the customers who left a cart behind.',
 )]
-#[AsPeriodicTask(frequency: '1 hour', schedule: 'thelia')]
+#[AsPeriodicTask(frequency: '%env(ABANDONED_CART_REMINDER_FREQUENCY)%', schedule: 'thelia')]
 final class RemindAbandonedCartsCommand extends ContainerAwareCommand
 {
     use LockableTrait;

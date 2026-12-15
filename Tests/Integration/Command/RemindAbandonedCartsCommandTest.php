@@ -132,13 +132,13 @@ final class RemindAbandonedCartsCommandTest extends IntegrationTestCase
         self::assertSame(Command::FAILURE, $this->tester->execute([]));
     }
 
-    public function testTheCommandIsRegisteredAsAnHourlyPeriodicTaskOnTheTheliaSchedule(): void
+    public function testTheCommandIsRegisteredAsAPeriodicTaskOnTheTheliaScheduleWithAnEnvironmentFrequency(): void
     {
         $attributes = (new \ReflectionClass(RemindAbandonedCartsCommand::class))->getAttributes(AsPeriodicTask::class);
 
         self::assertCount(1, $attributes);
         $task = $attributes[0]->newInstance();
-        self::assertSame('1 hour', $task->frequency);
+        self::assertSame('%env(ABANDONED_CART_REMINDER_FREQUENCY)%', $task->frequency);
         self::assertSame('thelia', $task->schedule);
     }
 
