@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AbandonedCartReminder;
 
 use Propel\Runtime\Connection\ConnectionInterface;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Thelia\Core\Install\Database;
 use Thelia\Core\Translation\Translator;
@@ -97,6 +98,11 @@ class AbandonedCartReminder extends BaseModule
         }
 
         $message->save();
+    }
+
+    public static function configureContainer(ContainerConfigurator $containerConfigurator): void
+    {
+        $containerConfigurator->parameters()->set('env(ABANDONED_CART_REMINDER_FREQUENCY)', '1 hour');
     }
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void

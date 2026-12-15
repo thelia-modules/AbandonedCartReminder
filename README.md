@@ -60,6 +60,10 @@ lock, and a run that finds it held exits without sending anything. That lock is 
 machine: the command does not use `LOCK_DSN`. On several servers it does not stop a crontab on one
 from overlapping the scheduler on another, so keep to one of the two and remove the other.
 
+The scheduler runs it every hour by default. To change the frequency, set `ABANDONED_CART_REMINDER_FREQUENCY`
+to a duration the scheduler understands (for example `30 minutes`); it cannot be left empty, and to stop the
+scheduler from running it, do not run the worker.
+
 Hourly is enough: the delays are configured in hours, and nothing is lost by checking less often
 than the shortest one. The command is safe to run concurrently with a shop under load — it never
 runs inside a visitor's request and sends in batches.
