@@ -17,8 +17,10 @@ use AbandonedCartReminder\Domain\Service\ReminderRun;
 use AbandonedCartReminder\Domain\Service\ReminderScheduler;
 use AbandonedCartReminder\Model\AbandonedCart;
 use AbandonedCartReminder\Tests\Support\RecordingMailer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\LockInterface;
 use Symfony\Component\Lock\Store\FlockStore;
@@ -29,6 +31,8 @@ use Thelia\Test\IntegrationTestCase;
 
 final class RemindAbandonedCartsCommandTest extends IntegrationTestCase
 {
+    private const string FREQUENCY_VARIABLE = 'ABANDONED_CART_REMINDER_FREQUENCY';
+
     private RecordingMailer $mailer;
     private CommandTester $tester;
 
@@ -132,14 +136,60 @@ final class RemindAbandonedCartsCommandTest extends IntegrationTestCase
         self::assertSame(Command::FAILURE, $this->tester->execute([]));
     }
 
-    public function testTheCommandIsRegisteredAsAPeriodicTaskOnTheTheliaScheduleWithAnEnvironmentFrequency(): void
+    public function testTheCommandIsRegisteredAsAPeriodicTaskOnTheTheliaSchedule(): void
+    {
+        self::assertSame('thelia', $this->periodicTask()->schedule);
+    }
+
+    /**
+     * @return iterable<string, array{?string, string}>
+     */
+    public static function frequencies(): iterable
+    {
+        yield 'variable missing' => [null, '1 hour'];
+        yield 'variable empty' => ['', '1 hour'];
+        yield 'variable set' => ['30 minutes', '30 minutes'];
+    }
+
+    #[DataProvider('frequencies')]
+    public function testTheScheduledFrequencyFallsBackToEveryHour(?string $environmentValue, string $expectedFrequency): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('abandoned_cart_reminder.default_frequency', self::getContainer()->getParameter('abandoned_cart_reminder.default_frequency'));
+        $container->setParameter('frequency', $this->periodicTask()->frequency);
+
+        $previous = [$_ENV[self::FREQUENCY_VARIABLE] ?? null, $_SERVER[self::FREQUENCY_VARIABLE] ?? null, getenv(self::FREQUENCY_VARIABLE)];
+        $this->setFrequencyVariable($environmentValue, $environmentValue, $environmentValue ?? false);
+        try {
+            $container->compile(true);
+        } finally {
+            $this->setFrequencyVariable(...$previous);
+        }
+
+        self::assertSame($expectedFrequency, $container->getParameter('frequency'));
+    }
+
+    private function periodicTask(): AsPeriodicTask
     {
         $attributes = (new \ReflectionClass(RemindAbandonedCartsCommand::class))->getAttributes(AsPeriodicTask::class);
-
         self::assertCount(1, $attributes);
-        $task = $attributes[0]->newInstance();
-        self::assertSame('%env(ABANDONED_CART_REMINDER_FREQUENCY)%', $task->frequency);
-        self::assertSame('thelia', $task->schedule);
+
+        return $attributes[0]->newInstance();
+    }
+
+    private function setFrequencyVariable(?string $env, ?string $server, string|false $process): void
+    {
+        if (null === $env) {
+            unset($_ENV[self::FREQUENCY_VARIABLE]);
+        } else {
+            $_ENV[self::FREQUENCY_VARIABLE] = $env;
+        }
+        if (null === $server) {
+            unset($_SERVER[self::FREQUENCY_VARIABLE]);
+        } else {
+            $_SERVER[self::FREQUENCY_VARIABLE] = $server;
+        }
+        putenv(false === $process ? self::FREQUENCY_VARIABLE : self::FREQUENCY_VARIABLE.'='.$process);
     }
 
     private function assertLockIsFree(): void
