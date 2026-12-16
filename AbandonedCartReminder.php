@@ -102,7 +102,7 @@ class AbandonedCartReminder extends BaseModule
 
     public static function configureContainer(ContainerConfigurator $containerConfigurator): void
     {
-        $containerConfigurator->parameters()->set('env(ABANDONED_CART_REMINDER_FREQUENCY)', '1 hour');
+        $containerConfigurator->parameters()->set('abandoned_cart_reminder.default_frequency', '1 hour');
     }
 
     public static function configureServices(ServicesConfigurator $servicesConfigurator): void
