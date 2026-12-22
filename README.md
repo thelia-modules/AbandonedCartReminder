@@ -108,7 +108,12 @@ The link is signed with a key derived from the application secret, carries its o
 accepted once. The signature covers the customer's current password hash, so changing a password
 retires every link issued before it. Following a link opens a **restricted session**: it cannot
 change a password or delete the account, and it is never opened for a cart with no account behind
-it.
+it: a guest gets the cart back without being signed in.
+
+The customer gets the abandoned cart itself back, not a new one, **at the prices of the day**: the
+lines, the discount and the postage are priced again when the link is followed. The stock is checked
+by the shop on the cart page and at the order, as for any cart. When the shop replaced the cart by a
+copy in the meantime (a visit without signing in, from the same browser), the link follows the copy.
 
 Every refusal answers the same way — expired, tampered with, already used, unknown or rate limited
 all land on the shop front — so the answer never says which links name something real. The route is
