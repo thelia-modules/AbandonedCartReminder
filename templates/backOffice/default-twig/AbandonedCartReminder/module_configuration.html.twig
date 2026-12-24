@@ -24,6 +24,7 @@
                     {{ form_row(form.third_reminder_delay_in_hours) }}
                     {{ form_row(form.recovery_link_lifetime_in_seconds) }}
                     {{ form_row(form.reminders_per_run) }}
+                    {{ form_row(form.ask_visitors_for_their_email) }}
                     <p class="text-body-secondary small mb-3">
                         {{ 'A delay left empty disables that reminder and stops the chain there. A delay of zero makes it due at once.'|trans({}, domain) }}
                     </p>

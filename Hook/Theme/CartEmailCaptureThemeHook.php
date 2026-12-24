@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AbandonedCartReminder\Hook\Theme;
 
+use AbandonedCartReminder\Domain\Service\ReminderConfiguration;
 use AbandonedCartReminder\Form\VisitorEmailForm;
 use Thelia\Core\Form\TheliaFormFactory;
 use Thelia\Core\Hook\Theme\ThemeHookInterface;
@@ -18,6 +19,7 @@ final readonly class CartEmailCaptureThemeHook implements ThemeHookInterface
         private Environment $twig,
         private TheliaFormFactory $formFactory,
         private SecurityContext $securityContext,
+        private ReminderConfiguration $configuration,
     ) {
     }
 
@@ -28,7 +30,7 @@ final readonly class CartEmailCaptureThemeHook implements ThemeHookInterface
 
     public function render(string $hookName, array $parameters): string
     {
-        if (!$this->supports($hookName) || $this->securityContext->hasCustomerUser()) {
+        if (!$this->supports($hookName) || !$this->configuration->asksVisitorsForTheirEmail() || $this->securityContext->hasCustomerUser()) {
             return '';
         }
 

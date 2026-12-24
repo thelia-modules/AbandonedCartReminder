@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AbandonedCartReminder\Form;
 
 use AbandonedCartReminder\AbandonedCartReminder;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
 use Thelia\Form\BaseForm;
@@ -38,6 +39,10 @@ class ConfigurationForm extends BaseForm
                 'required' => false,
                 'label' => $this->translator->trans('How many reminders one run may send at most', [], AbandonedCartReminder::DOMAIN_NAME),
                 'constraints' => [new GreaterThanOrEqual(value: 1)],
+            ])
+            ->add(AbandonedCartReminder::ASK_VISITORS_FOR_THEIR_EMAIL, CheckboxType::class, [
+                'required' => false,
+                'label' => $this->translator->trans('Ask visitors without an account for their email on the cart page', [], AbandonedCartReminder::DOMAIN_NAME),
             ]);
     }
 }

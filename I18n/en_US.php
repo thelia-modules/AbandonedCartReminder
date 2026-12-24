@@ -26,4 +26,10 @@ return [
     'This link is no longer valid' => 'This link is no longer valid',
     'This unsubscribe link is invalid or has already been used. Nothing has been changed.' => 'This unsubscribe link is invalid or has already been used. Nothing has been changed.',
     'Back to the shop' => 'Back to the shop',
+    'Hours of inactivity before the first reminder' => 'Hours of inactivity before the first reminder',
+    'Hours after the first reminder before the second' => 'Hours after the first reminder before the second',
+    'Hours after the second reminder before the third' => 'Hours after the second reminder before the third',
+    'How long a recovery link stays valid, in seconds' => 'How long a recovery link stays valid, in seconds',
+    'How many reminders one run may send at most' => 'How many reminders one run may send at most',
+    'Ask visitors without an account for their email on the cart page' => 'Ask visitors without an account for their email on the cart page',
 ];

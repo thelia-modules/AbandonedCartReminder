@@ -16,8 +16,9 @@
     <languages>
         <language>en_US</language>
         <language>fr_FR</language>
+        <language>de_DE</language>
     </languages>
-    <version>2.1.2</version>
+    <version>2.2.0</version>
     <authors>
         <author>
             <name>Franck Allimant</name>

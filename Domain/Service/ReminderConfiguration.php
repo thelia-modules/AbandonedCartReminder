@@ -56,6 +56,11 @@ final readonly class ReminderConfiguration
         );
     }
 
+    public function asksVisitorsForTheirEmail(): bool
+    {
+        return '1' === AbandonedCartReminder::getConfigValue(AbandonedCartReminder::ASK_VISITORS_FOR_THEIR_EMAIL, '1');
+    }
+
     public function inactivityThresholdInHours(): int
     {
         return $this->delayInHours(1) ?? 0;

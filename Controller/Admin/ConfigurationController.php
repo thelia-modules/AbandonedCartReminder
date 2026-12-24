@@ -29,7 +29,11 @@ class ConfigurationController extends BaseAdminController
             $data = $this->validateForm($form)->getData();
 
             foreach ($data as $key => $value) {
-                AbandonedCartReminder::setConfigValue($key, null === $value ? '' : (string) $value);
+                AbandonedCartReminder::setConfigValue($key, match (true) {
+                    null === $value => '',
+                    \is_bool($value) => $value ? '1' : '0',
+                    default => (string) $value,
+                });
             }
         } catch (\Throwable $throwable) {
             $this->setupFormErrorContext(

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AbandonedCartReminder\Controller\Front;
 
 use AbandonedCartReminder\Domain\Service\AbandonedCartTracker;
+use AbandonedCartReminder\Domain\Service\ReminderConfiguration;
 use AbandonedCartReminder\Form\VisitorEmailForm;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -22,7 +23,12 @@ class VisitorEmailCaptureController extends BaseFrontController
         Request $request,
         EventDispatcherInterface $dispatcher,
         AbandonedCartTracker $tracker,
+        ReminderConfiguration $configuration,
     ): RedirectResponse {
+        if (!$configuration->asksVisitorsForTheirEmail()) {
+            return new RedirectResponse(URL::getInstance()->getBaseUrl());
+        }
+
         $form = $this->createForm(VisitorEmailForm::getName());
 
         try {

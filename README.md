@@ -85,6 +85,7 @@ the list of followed carts with a search and sortable columns.
 | Third reminder delay | 72 h | Hours after the second reminder |
 | Recovery link lifetime | 7 days | Minimum 60 seconds |
 | Reminders per run | 200 | Caps one command run |
+| Ask visitors for their email | on | Shows a form on the cart page to visitors without an account. Turned off, only customers with an account are reminded |
 
 A delay **left empty** disables that reminder and stops the chain there, so a shop that wants a
 single reminder empties the second one. A delay of **zero** means due at once — the two are not the
@@ -104,6 +105,13 @@ of every cart they had not touched since. A cart filled after that order is remi
 
 A customer stops it in one click from any reminder. The refusal holds for their future carts too,
 and anonymizing an account erases it along with the rest of that address's history.
+
+## What a reminder shows
+
+The lines carry the price the customer pays, promotion included, taxed for the delivery address of
+the cart, else for the default address of the customer. With one domain per language, the links lead
+to the domain of the language of the customer (Thelia 3.3.5, 3.4.1 or later; before, to the default
+domain). A theme that overrides the templates should print `REAL_TOTAL_TAXED_PRICE`.
 
 ## The recovery link
 
