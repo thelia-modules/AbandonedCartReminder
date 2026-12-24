@@ -132,6 +132,20 @@ final class ReminderRunTest extends IntegrationTestCase
         self::assertSame(AbandonedCart::STATUS_STOPPED, $this->trackedCart($cart)->getStatus());
     }
 
+    public function testAnOrderPlacedWithAnotherCartStopsTheReminders(): void
+    {
+        $cart = $this->abandonedCart('-5 hours');
+        $this->run->execute(false, null, $this->now);
+
+        $this->fixtures->order($this->customer);
+
+        $report = $this->run->execute(false, null, $this->now->modify('+25 hours'));
+
+        self::assertSame(1, $report->cartsNoLongerEligible);
+        self::assertSame([], $this->messagesFor(2));
+        self::assertSame(AbandonedCart::STATUS_STOPPED, $this->trackedCart($cart)->getStatus());
+    }
+
     public function testADryRunNeitherSendsNorRecords(): void
     {
         $cart = $this->abandonedCart('-5 hours');
