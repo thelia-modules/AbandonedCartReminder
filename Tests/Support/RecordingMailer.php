@@ -6,11 +6,15 @@ namespace AbandonedCartReminder\Tests\Support;
 
 use Thelia\Mailer\MailerFactory;
 use Thelia\Model\Customer;
+use Thelia\Tools\URL;
 
 final class RecordingMailer extends MailerFactory
 {
     /** @var list<array{code: string, customer: ?Customer, to?: ?string, parameters: array<string, mixed>}> */
     public array $customerMessages = [];
+
+    /** @var list<string> the address a template would give the same link, message by message */
+    public array $linksBuilt = [];
 
     public function __construct()
     {
@@ -18,6 +22,7 @@ final class RecordingMailer extends MailerFactory
 
     public function sendEmailToCustomer(string $messageCode, Customer $customer, array $messageParameters = []): void
     {
+        $this->linksBuilt[] = URL::getInstance()->absoluteUrl('/back-to-cart/token');
         $this->customerMessages[] = [
             'code' => $messageCode,
             'customer' => $customer,
@@ -38,6 +43,7 @@ final class RecordingMailer extends MailerFactory
         array $bcc = [],
         array $replyTo = [],
     ): void {
+        $this->linksBuilt[] = URL::getInstance()->absoluteUrl('/back-to-cart/token');
         $this->customerMessages[] = [
             'code' => $messageCode,
             'customer' => null,
