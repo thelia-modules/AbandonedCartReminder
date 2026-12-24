@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AbandonedCartReminder\Hook;
 
 use AbandonedCartReminder\AbandonedCartReminder;
+use AbandonedCartReminder\Domain\Service\ReminderConfiguration;
 use AbandonedCartReminder\Domain\Service\ReminderPrerequisites;
 use AbandonedCartReminder\Form\ConfigurationForm;
 use AbandonedCartReminder\Service\AbandonedCartListFilters;
@@ -21,6 +22,7 @@ class ConfigurationHook extends BaseHook
         private readonly TheliaFormFactory $formFactory,
         private readonly AbandonedCartListPresenter $listPresenter,
         private readonly ReminderPrerequisites $prerequisites,
+        private readonly ReminderConfiguration $configuration,
         ?EventDispatcherInterface $dispatcher = null,
         ?ParserResolver $parserResolver = null,
     ) {
@@ -44,6 +46,7 @@ class ConfigurationHook extends BaseHook
             AbandonedCartReminder::THIRD_REMINDER_DELAY_IN_HOURS => AbandonedCartReminder::getConfigValue(AbandonedCartReminder::THIRD_REMINDER_DELAY_IN_HOURS),
             AbandonedCartReminder::RECOVERY_LINK_LIFETIME_IN_SECONDS => AbandonedCartReminder::getConfigValue(AbandonedCartReminder::RECOVERY_LINK_LIFETIME_IN_SECONDS),
             AbandonedCartReminder::REMINDERS_PER_RUN => AbandonedCartReminder::getConfigValue(AbandonedCartReminder::REMINDERS_PER_RUN),
+            AbandonedCartReminder::ASK_VISITORS_FOR_THEIR_EMAIL => $this->configuration->asksVisitorsForTheirEmail(),
         ]);
     }
 

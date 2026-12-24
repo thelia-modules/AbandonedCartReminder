@@ -10,7 +10,7 @@
             <td style="padding:6px;border-bottom:1px solid #f0f0f0;">{{ item.REF }}</td>
             <td style="padding:6px;border-bottom:1px solid #f0f0f0;">{{ item.TITLE }}</td>
             <td style="padding:6px;border-bottom:1px solid #f0f0f0;text-align:center;">{{ item.QUANTITY }}</td>
-            <td style="padding:6px;border-bottom:1px solid #f0f0f0;text-align:right;">{{ format_money(item.TOTAL_TAXED_PRICE, currency_id) }}</td>
+            <td style="padding:6px;border-bottom:1px solid #f0f0f0;text-align:right;">{{ format_money(item.REAL_TOTAL_TAXED_PRICE, currency_id) }}</td>
         </tr>
     {% endfor %}
 </table>

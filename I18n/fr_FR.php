@@ -26,4 +26,10 @@ return [
     'This link is no longer valid' => 'Ce lien n\'est plus valide',
     'This unsubscribe link is invalid or has already been used. Nothing has been changed.' => 'Ce lien de désinscription est invalide ou a déjà été utilisé. Rien n\'a été modifié.',
     'Back to the shop' => 'Retour à la boutique',
+    'Hours of inactivity before the first reminder' => 'Heures d\'inactivité avant la première relance',
+    'Hours after the first reminder before the second' => 'Heures entre la première et la deuxième relance',
+    'Hours after the second reminder before the third' => 'Heures entre la deuxième et la troisième relance',
+    'How long a recovery link stays valid, in seconds' => 'Durée de validité du lien vers le panier, en secondes',
+    'How many reminders one run may send at most' => 'Nombre maximum de relances par passage',
+    'Ask visitors without an account for their email on the cart page' => 'Demander leur e-mail aux visiteurs sans compte, sur la page panier',
 ];

@@ -24,6 +24,7 @@ class AbandonedCartReminder extends BaseModule
 
     public const RECOVERY_LINK_LIFETIME_IN_SECONDS = 'recovery_link_lifetime_in_seconds';
     public const REMINDERS_PER_RUN = 'reminders_per_run';
+    public const ASK_VISITORS_FOR_THEIR_EMAIL = 'ask_visitors_for_their_email';
 
     public const FIRST_REMINDER_MESSAGE = 'abandoned-cart-reminder-message-1';
     public const SECOND_REMINDER_MESSAGE = 'abandoned-cart-reminder-message-2';
@@ -47,6 +48,7 @@ class AbandonedCartReminder extends BaseModule
         self::THIRD_REMINDER_DELAY_IN_HOURS => '72',
         self::RECOVERY_LINK_LIFETIME_IN_SECONDS => '604800',
         self::REMINDERS_PER_RUN => '200',
+        self::ASK_VISITORS_FOR_THEIR_EMAIL => '1',
     ];
 
     public function preActivation(?ConnectionInterface $con = null): bool
