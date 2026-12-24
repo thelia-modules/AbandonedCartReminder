@@ -99,6 +99,9 @@ A cart is reminded when it holds at least one item, has not changed since the fi
 order, and carries a usable address — either the account it belongs to, or an address the visitor
 left on the cart page.
 
+An order the customer places with another cart, from another device for instance, ends the reminders
+of every cart they had not touched since. A cart filled after that order is reminded as usual.
+
 A customer stops it in one click from any reminder. The refusal holds for their future carts too,
 and anonymizing an account erases it along with the rest of that address's history.
 

@@ -68,6 +68,36 @@ final class AbandonedCartDetectorTest extends IntegrationTestCase
         self::assertNotContains($cart->getId(), $this->eligibleCartIds());
     }
 
+    public function testACartIsNotEligibleOnceItsCustomerOrderedWithAnotherCart(): void
+    {
+        $cart = $this->abandonedCart($this->customer, '-5 hours');
+
+        self::assertTrue($this->detector->isStillEligible($cart));
+
+        $this->orderPlacedAt($this->customer, '-2 hours');
+
+        self::assertNotContains($cart->getId(), $this->eligibleCartIds());
+        self::assertFalse($this->detector->isStillEligible($cart));
+    }
+
+    public function testACartFilledAfterAnOrderIsEligible(): void
+    {
+        $this->orderPlacedAt($this->customer, '-8 hours');
+        $cart = $this->abandonedCart($this->customer, '-5 hours');
+
+        self::assertContains($cart->getId(), $this->eligibleCartIds());
+        self::assertTrue($this->detector->isStillEligible($cart));
+    }
+
+    public function testTheOrderOfAnotherCustomerDoesNotCount(): void
+    {
+        $cart = $this->abandonedCart($this->customer, '-5 hours');
+        $this->orderPlacedAt($this->fixtures->customer($this->fixtures->customerTitle()), '-2 hours');
+
+        self::assertContains($cart->getId(), $this->eligibleCartIds());
+        self::assertTrue($this->detector->isStillEligible($cart));
+    }
+
     public function testACartTouchedRecentlyIsNotEligible(): void
     {
         $cart = $this->abandonedCart($this->customer, '-10 minutes');
@@ -91,6 +121,13 @@ final class AbandonedCartDetectorTest extends IntegrationTestCase
         $this->fixtures->cartItem($cart, $this->product);
 
         return $this->backdate($cart, $lastTouched);
+    }
+
+    private function orderPlacedAt(Customer $customer, string $placedAt): void
+    {
+        $this->fixtures->order($customer)
+            ->setCreatedAt(new \DateTime($placedAt))
+            ->save($this->getPropelConnection());
     }
 
     private function backdate(Cart $cart, string $lastTouched): Cart

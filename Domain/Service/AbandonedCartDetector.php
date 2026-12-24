@@ -38,7 +38,27 @@ final readonly class AbandonedCartDetector
             return false;
         }
 
-        return 0 === OrderQuery::create()->filterByCartId($cart->getId())->count();
+        if (0 !== OrderQuery::create()->filterByCartId($cart->getId())->count()) {
+            return false;
+        }
+
+        return !$this->customerOrderedSince($cart);
+    }
+
+    /**
+     * A customer who ordered with another cart, from another device for instance, bought what they
+     * came for. A cart touched after that order is a new intent and stays eligible.
+     */
+    private function customerOrderedSince(Cart $cart): bool
+    {
+        if (null === $cart->getCustomerId()) {
+            return false;
+        }
+
+        return 0 !== OrderQuery::create()
+            ->filterByCustomerId($cart->getCustomerId())
+            ->filterByCreatedAt($cart->getUpdatedAt(), Criteria::GREATER_EQUAL)
+            ->count();
     }
 
     private function eligibleCartQuery(\DateTimeInterface $inactiveSince): CartQuery
@@ -47,7 +67,8 @@ final readonly class AbandonedCartDetector
             ->filterByUpdatedAt($inactiveSince, Criteria::LESS_THAN)
             ->filterByCustomerId(null, Criteria::ISNOTNULL)
             ->filterById($this->cartIdsHoldingAtLeastOneItem(), Criteria::IN)
-            ->filterById($this->cartIdsAlreadyOrdered(), Criteria::NOT_IN);
+            ->filterById($this->cartIdsAlreadyOrdered(), Criteria::NOT_IN)
+            ->where('NOT EXISTS (SELECT 1 FROM `order` WHERE `order`.`customer_id` = `cart`.`customer_id` AND `order`.`created_at` >= `cart`.`updated_at`)');
     }
 
     /**
